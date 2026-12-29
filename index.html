@@ -1112,7 +1112,7 @@ function openNetCard(n){let cl=CLASSES[n.cls]?.name||'',t=n.title&&TITLE[n.title
 function pickNetPlayer(q){return (state.players||[]).filter(x=>x.net).find(n=>{let s=prevPos[n.id]||n;return Math.abs(s.x-q.x)<30&&q.y<s.y+10&&q.y>s.y-95})}
 
 // v1.6: 관리자 — 모험가 수 집계(stats/{uid}) · 관리자 계정만 현황 보기
-const ADMIN_EMAILS=['__ADMIN__'];const isAdmin=()=>isG()&&ADMIN_EMAILS.includes((fbUser.email||'').toLowerCase());
+const ADMIN_EMAILS=['parkhansol920@gmail.com'];const isAdmin=()=>isG()&&ADMIN_EMAILS.includes((fbUser.email||'').toLowerCase());
 function netStats(){if(!netOn())return;let r=firebase.database().ref('stats/'+fbUser.uid);r.update({n:p.name,lv:p.level,c:p.cls,g:isG()?1:0,l:firebase.database.ServerValue.TIMESTAMP}).catch(()=>{});r.child('f').get().then(x=>{if(x.val()==null)r.child('f').set(firebase.database.ServerValue.TIMESTAMP)}).catch(()=>{});net.statT=performance.now();net.statLv=p.level}
 async function openAdmin(){$('netCard').innerHTML='<h2>관리자 · 모험가 현황</h2><p class="nc-note">불러오는 중…</p>';$('netOverlay').classList.remove('hidden');
  try{let db=firebase.database(),[st,pr]=await Promise.all([db.ref('stats').get(),db.ref('presence').get()]),S=Object.values(st.val()||{}),P=pr.val()||{},now=Date.now()+net.off,D=864e5;
