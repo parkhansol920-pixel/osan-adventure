@@ -1167,8 +1167,9 @@ function applyHair(ctx,mk,w,h,a,female,key,base){let H=hairAtlas(),an=HAIR_ANC[k
  {let near=new Uint8Array(w*h);for(let i=0;i<w*h;i++)if(E[i])near[i]=1;for(let r=0;r<5;r++){let nb=near.slice();for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){let i=y*w+x;if(!near[i]&&(near[i-1]||near[i+1]||near[i-w]||near[i+w]))nb[i]=1}near=nb}
  for(let pass=0;pass<4;pass++)for(let y=Math.max(1,neck);y<h-1;y++)for(let x=1;x<w-1;x++){let i=y*w+x,k=i*4;if(!near[i]||v[k+3]<=40||la[k+3]>=24)continue;let n=0;for(const j of [i-1,i+1,i-w,i+w,i-w-1,i-w+1,i+w-1,i+w+1])if(v[j*4+3]>40)n++;if(n<=3){v[k+3]=0;m[k]=m[k+1]=m[k+2]=0}}}
  // 여자 기본 시트: 몸 밖으로 남은 옛 긴머리 흔적 정리
- if(female&&bd){let b2=bd.slice();for(let r=0;r<3;r++){let nb=b2.slice();for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){let i=y*w+x;if(!b2[i]&&(b2[i-1]||b2[i+1]||b2[i-w]||b2[i+w]))nb[i]=1}b2=nb}
-  for(let y=Math.max(0,neck+2);y<h;y++)for(let x=0;x<w;x++){let i=y*w+x,k=i*4;if(b2[i]||v[k+3]<=40||la[k+3]>=24)continue;let dk=v[k]+v[k+1]+v[k+2]<260;if(base?(dk||om[k]>127):(dk&&(E[i]||om[k]>127))){v[k+3]=0;m[k]=m[k+1]=m[k+2]=0}}}
+ if(female&&bd){let b2=new Uint8Array(w*h);for(let i=0;i<w*h;i++)if(ba[i*4+3]>100)b2[i]=1;for(let r=0;r<1;r++){let nb=b2.slice();for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){let i=y*w+x;if(!b2[i]&&(b2[i-1]||b2[i+1]||b2[i-w]||b2[i+w]))nb[i]=1}b2=nb}
+  let hb=neck;for(let i=0;i<w*h;i++)if(om[i*4]>127&&o[i*4+3]>40){let y=(i/w)|0;if(y>hb)hb=y}hb+=3;
+  for(let y=Math.max(0,neck+2);y<Math.min(h,hb);y++)for(let x=0;x<w;x++){let i=y*w+x,k=i*4;if(b2[i]||v[k+3]<=40||la[k+3]>=24)continue;let dk=v[k]+v[k+1]+v[k+2]<260;if(base?(dk||om[k]>127):(dk&&(E[i]||om[k]>127))){v[k+3]=0;m[k]=m[k+1]=m[k+2]=0}}}
  // 새 머리 그리기
  for(let i=0;i<w*h;i++){let k=i*4,al=la[k+3];if(al<24)continue;let t=al/255;
   if(v[k+3]<=40){v[k]=la[k];v[k+1]=la[k+1];v[k+2]=la[k+2];v[k+3]=al}else{v[k]=v[k]*(1-t)+la[k]*t;v[k+1]=v[k+1]*(1-t)+la[k+1]*t;v[k+2]=v[k+2]*(1-t)+la[k+2]*t;v[k+3]=Math.max(v[k+3],al)}
@@ -1197,7 +1198,6 @@ function applyFace(ctx,w,h,mk,a,female,ak){let F=faceAtlas(),an=FACE_ANC[ak];if(
   let nt=0,nf=0,nb=0,nl=0,fr=0,fg=0,fb=0,br=0,bg=0,bb=0;
   for(let q=qa;q<qb;q++)for(let p=pa;p<pb;p++){let j=((ox0+q)*F.w+bx+p)*4,al=F.d[j+3];nt++;if(al>30)nl++;if(al>212){nf++;fr+=F.d[j];fg+=F.d[j+1];fb+=F.d[j+2]}else if(al>127){nb++;br+=F.d[j];bg+=F.d[j+1];bb+=F.d[j+2]}}
   let G=isG(k),R=isR(k),inA=!R&&L[y-ya]>=0&&x>=L[y-ya]&&x<=Rr[y-ya],old=inA&&(!G||Math.abs(v[k]-S[0])+Math.abs(v[k+1]-S[1])+Math.abs(v[k+2]-S[2])>75);
-  if(!old&&nl/nt>=.6&&!R&&!G&&(v[k]+v[k+1]+v[k+2])/3>70){old=true;inA=true}
   let b0=old?S:[v[k],v[k+1],v[k+2]];
   if(nf/nt>=.34){out[k]=fr/nf;out[k+1]=fg/nf;out[k+2]=fb/nf}
   else if(nb/nt>=.4&&inA){out[k]=b0[0]*br/nb/200;out[k+1]=b0[1]*bg/nb/200;out[k+2]=b0[2]*bb/nb/200}
