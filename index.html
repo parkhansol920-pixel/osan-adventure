@@ -218,6 +218,15 @@ body.solo [data-panel=community],body.solo #chatBox{display:none!important}
 .qt-row.ready small{color:#9ff0a0;font-weight:700}
 
 .sk-pow{color:#ffd76e;font-weight:800}
+
+#socPops{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 64px);transform:translateX(-50%);z-index:8800;display:grid;gap:8px;width:min(92vw,380px);pointer-events:none}
+.soc-pop{pointer-events:auto;display:grid;grid-template-columns:38px 1fr auto;align-items:center;gap:10px;background:linear-gradient(160deg,#20403f,#152a2c);border:2px solid #e9c46a;border-radius:16px;padding:10px 12px;color:#f3ecd6;box-shadow:0 10px 30px rgba(0,0,0,.45);animation:spIn .45s cubic-bezier(.2,1.5,.4,1) both}
+.soc-pop.party{border-color:#ff9a7a}
+.soc-pop.out{animation:spOut .3s ease both}
+.sp-ic{font-size:26px;text-align:center}
+.sp-tx b{font-size:15px}.sp-tx small{opacity:.75;margin-left:2px}.sp-tx span{display:block;font-size:12.5px;opacity:.9}
+.sp-bt{display:flex;gap:6px}.sp-bt button{padding:7px 11px;font-size:13px;border-radius:10px}
+@keyframes spIn{from{opacity:0;transform:translateY(-16px) scale(.9)}}@keyframes spOut{to{opacity:0;transform:translateY(-10px)}}
 </style></head>
 <body>
 <main id="app">
@@ -963,7 +972,7 @@ class World{
    // 희귀도: 일반 몬스터는 영웅까지, 정예는 전설까지, 보스만 신화
    let T=m.boss?[0,0,.6,.2,.06,m.bossIndex===6?.015:.005]:m.elite?[0,.3,.15,.05,.015,0]:[0,.04,.012,.004,0,0];
    for(let r=5;r>=1;r--)if(Math.random()<T[r]){let id2;if(r===5&&m.bossIndex===6)id2='rare_final_'+q.cls;else if(r===4&&m.boss&&m.bossIndex!==6&&!m.trial&&Math.random()<.5&&ITEMS['rare_'+m.bossIndex])id2='rare_'+m.bossIndex;else id2=(Math.random()<.5?'w_':'a_')+q.cls+'_'+tier+'_r'+r;loot.push(id2);if(!m.boss)break;}
-   if(Math.random()<(m.boss?.03:.0004))loot.push('yuin_relic');loot.forEach((item,i)=>{if(!ITEMS[item])return;let did=e.id+'_'+now+'_'+id+'_'+i;this.drops[did]={id:did,owner:id,item,x:e.x+rand(-24,24),y:e.y+rand(-14,14),until:now+60000,map:e.map};if((ITEMS[item].rarity||0)>=3)this.event(id,'notice',{text:'✦ '+RARITY[ITEMS[item].rarity]+' 아이템! '+ITEMS[item].name});});}
+   if(+e.k===23&&!q.relicGot){q.relicGot=1;if(add(q,'yuin_relic'))this.event(q.id,'notice',{text:'✦ 전설 아이템! 유인동의 유품을 손에 넣었어요 (가방 → 소비)'});else loot.push('yuin_relic');}loot.forEach((item,i)=>{if(!ITEMS[item])return;let did=e.id+'_'+now+'_'+id+'_'+i;this.drops[did]={id:did,owner:id,item,x:e.x+rand(-24,24),y:e.y+rand(-14,14),until:now+60000,map:e.map};if((ITEMS[item].rarity||0)>=3)this.event(id,'notice',{text:'✦ '+RARITY[ITEMS[item].rarity]+' 아이템! '+ITEMS[item].name});});}
   this.event(id,'reward',{xp,gold,x:e.x,y:e.y});if(m.boss)this.event(id,'bossdown',{name:m.name,x:e.x,y:e.y,map:e.map});
  }this.pqTick(p,m,e);if(e.pb){let pt=this.parties[e.pid];if(pt)pt.pb=null;delete this.enemies[e.id];}if(e.temp)delete this.enemies[e.id];this.changed=true;}
 
@@ -1130,7 +1139,7 @@ $('slotList').onclick=e=>{let b=e.target.closest('button');if(!b)return;let go=b
  if(go){switchSlot(go);$('slotOverlay').classList.add('hidden');soundStart();show('gameScreen');}
  else if(nw){switchSlot(nw);$('slotOverlay').classList.add('hidden');intro('creationScreen');}
  else if(del){let q=world.players[del];confirm('모험가 삭제',q.name+' (Lv.'+q.level+' '+CLASSES[q.cls].name+')을(를) 삭제할까요?\n아이템·골드·펫·칭호가 모두 사라지고 되돌릴 수 없어요.',()=>{world.removePlayer(del);if(del===guest){p=null;state={};}saveLocal();renderSlots();titleStatus();});}};$('introBtn').onclick=()=>intro('titleScreen');$('backTitle').onclick=()=>show('titleScreen');
-function titleStatus(){ $('slotBtn').classList.toggle('hidden',!offline);if(offline){let n=SLOT_IDS.filter(id=>world?.players[id]).length;$('startBtn').disabled=n>=3;$('startBtn').firstChild.textContent=n>=3?'캐릭터 3/3 · 가득 찼어요 ':n?'새 캐릭터 만들기 ('+n+'/3) ':'새로운 모험 시작 ';}else $('startBtn').disabled=!!p;$('continueBtn').disabled=!p;$('titleStatus').textContent=p?'저장된 모험가 · '+p.name+' Lv.'+p.level:offline?(isG()?'클라우드 저장 중 · 폰·PC 어디서든 이어할 수 있어요':'1인용 모험 · 진행 상황은 이 브라우저에 자동 저장돼요'):'서버 연결 완료 · 비회원으로 시작';$('versionLabel').textContent=offline?'모험판 v2.7':'서버형 플레이 v1.7';}
+function titleStatus(){ $('slotBtn').classList.toggle('hidden',!offline);if(offline){let n=SLOT_IDS.filter(id=>world?.players[id]).length;$('startBtn').disabled=n>=3;$('startBtn').firstChild.textContent=n>=3?'캐릭터 3/3 · 가득 찼어요 ':n?'새 캐릭터 만들기 ('+n+'/3) ':'새로운 모험 시작 ';}else $('startBtn').disabled=!!p;$('continueBtn').disabled=!p;$('titleStatus').textContent=p?'저장된 모험가 · '+p.name+' Lv.'+p.level:offline?(isG()?'클라우드 저장 중 · 폰·PC 어디서든 이어할 수 있어요':'1인용 모험 · 진행 상황은 이 브라우저에 자동 저장돼요'):'서버 연결 완료 · 비회원으로 시작';$('versionLabel').textContent=offline?'모험판 v2.9':'서버형 플레이 v1.7';}
 let saveT=0;function saveSoon(type){if(type!=='move'&&type!=='attack'){saveLocal();return}if(!saveT)saveT=setTimeout(()=>{saveT=0;saveLocal()},2000)}
 let noSave=false;function saveLocal(){if(noSave||!world)return;try{let s=JSON.stringify(world.data());if(s===localStorage.getItem(storageKey))return;localStorage.setItem(storageKey,s);localStorage.setItem(storageKey+'-t',String(Date.now()));cloudSoon();}catch{}}
 
@@ -1247,11 +1256,20 @@ const fdb=()=>firebase.database(),TSV=()=>firebase.database.ServerValue.TIMESTAM
 function socStop(){for(const r of soc.lis)r.off();if(soc.pLis)soc.pLis.forEach(r=>r.off());if(soc.gLis)soc.gLis.forEach(r=>r.off());for(const k in soc.pw)soc.pw[k].off();Object.assign(soc,{uid:null,lis:[],prof:{},pw:{},friends:{},req:{},pinv:{},pid:null,party:null,pLis:null,gid:null,guilds:{},gLis:null,dm:{},pc:{},gc:{},wt:null,lastFrom:null})}
 function watchProf(u){if(soc.pw[u])return;let r=fdb().ref('profiles/'+u);r.on('value',s=>{soc.prof[u]=s.val();socRefresh()});soc.pw[u]=r}
 function socRefresh(){try{netMerge()}catch{}if(panel==='community')renderPanel()}
+
+function socPopBox(){let b=$('socPops');if(!b){b=document.createElement('div');b.id='socPops';document.body.append(b)}return b}
+function socPopDrop(kind,id){let e=document.getElementById('sp_'+kind+'_'+id);if(e){e.classList.add('out');setTimeout(()=>e.remove(),300)}}
+function socPop(kind,id,v){if(document.getElementById('sp_'+kind+'_'+id))return;let nm=String(v?.n||'누군가').slice(0,12),c=document.createElement('div');c.className='soc-pop '+kind;c.id='sp_'+kind+'_'+id;
+ c.innerHTML='<div class="sp-ic">'+(kind==='friend'?'💌':'⚔️')+'</div><div class="sp-tx"><b>'+esc(nm)+'</b>'+(v?.lv?' <small>Lv.'+v.lv+'</small>':'')+'<span>'+(kind==='friend'?'님이 친구 요청을 보냈어요':'님이 파티에 초대했어요')+'</span></div><div class="sp-bt"><button class="primary" data-y>수락</button><button class="ghost" data-n>거절</button></div>';
+ socPopBox().append(c);try{sfx&&sfx('notice')}catch{}
+ let done=async ok=>{c.querySelectorAll('button').forEach(b=>b.disabled=true);await socAction(kind==='friend'?(ok?'friend_accept':'friend_reject'):(ok?'party_accept':'party_reject'),{id});socPopDrop(kind,id)};
+ c.querySelector('[data-y]').onclick=()=>done(true);c.querySelector('[data-n]').onclick=()=>done(false);
+ setTimeout(()=>socPopDrop(kind,id),60000)}
 function socStart(){let u=fbUser.uid;if(soc.uid===u)return;socStop();soc.uid=u;
  const L=(path,cb)=>{let r=fdb().ref(path);r.on('value',cb);soc.lis.push(r)};
  L('friends/'+u,s=>{soc.friends=s.val()||{};for(const f in soc.friends)watchProf(f);socRefresh()});
- L('freq/'+u,s=>{let v=s.val()||{};for(const k in v)if(!soc.req[k]&&Date.now()+net.off-(v[k].t||0)<60000)toast('💌 '+(v[k].n||'누군가')+'님이 친구 요청을 보냈어요 (커뮤니티 → 친구)');soc.req=v;socRefresh()});
- L('pinv/'+u,s=>{let v=s.val()||{};for(const k in v)if(!soc.pinv[k]&&Date.now()+net.off-(v[k].t||0)<60000)toast('⚔ '+(v[k].n||'')+'님이 파티에 초대했어요 (커뮤니티 → 파티)');soc.pinv=v;socRefresh()});
+ L('freq/'+u,s=>{let v=s.val()||{};for(const k in v)if(!soc.req[k]&&Date.now()+net.off-(v[k].t||0)<120000)socPop('friend',k,v[k]);for(const k in soc.req)if(!v[k])socPopDrop('friend',k);soc.req=v;socRefresh()});
+ L('pinv/'+u,s=>{let v=s.val()||{};for(const k in v)if(!soc.pinv[k]&&Date.now()+net.off-(v[k].t||0)<120000)socPop('party',k,v[k]);for(const k in soc.pinv)if(!v[k])socPopDrop('party',k);soc.pinv=v;socRefresh()});
  L('myparty/'+u,s=>socParty(s.val()));
  L('myguild/'+u,s=>socGuild(s.val()));
  L('guilds',s=>{soc.guilds=s.val()||{};if(soc.gid){let g=soc.guilds[soc.gid];if(!g||!g.m||!g.m[u]){fdb().ref('myguild/'+u).remove().catch(()=>{});if(g)toast('길드에서 나왔어요')}else for(const k in g.m)watchProf(k)}socRefresh()});
