@@ -1089,7 +1089,7 @@ function upImg(n,i){let u=window.OSAN_UP?.[n];if(!u)return;i._up=1;i.addEventLis
 for(const n of names){let i=new Image();upImg(n,i);i.src=asset(n+(n.endsWith('-mask')||n==='arrow'||n==='faces'?'.png':'.webp'));imgs[n]=i;}
 const loaded=i=>i?.complete&&i.naturalWidth>0&&!i._up;
 const audio=new Audio(asset('menu.mp3'));audio.loop=true;audio.volume=.23;const toast=t=>{let st=$('toastStack'),e=document.createElement('div');e.className='toast';e.textContent=t;st.append(e);while(st.children.length>4)st.firstChild.remove();setTimeout(()=>{e.classList.add('out');setTimeout(()=>e.remove(),300)},3300)};
-function show(s){for(let id of ['titleScreen','introScreen','creationScreen','gameScreen'])$(id).classList.toggle('hidden',id!==s);screen=s;if(s==='gameScreen'){if(!running){running=true;requestAnimationFrame(draw)}renderHUD();setTimeout(()=>{hotbarPlace();chatPlace()},60);}else{keys.clear();autowalk=null;}if(s==='creationScreen')renderCreation();}
+function show(s){for(let id of ['titleScreen','introScreen','creationScreen','gameScreen'])$(id).classList.toggle('hidden',id!==s);screen=s;if(s==='gameScreen'){giftShown=false;setTimeout(()=>{try{giftCheck()}catch{}},400)}if(s==='gameScreen'){if(!running){running=true;requestAnimationFrame(draw)}renderHUD();setTimeout(()=>{hotbarPlace();chatPlace()},60);}else{keys.clear();autowalk=null;}if(s==='creationScreen')renderCreation();}
 function soundStart(){if(sound)audio.play().catch(()=>{});}
 function intro(next){soundStart();audio.pause();const v=$('introVideo');if(!v.src)v.src=asset('opening.mp4');v.currentTime=0;show('introScreen');const finish=()=>{if(screen!=='introScreen')return;v.pause();soundStart();show(next)};v.onended=finish;v.onerror=finish;$('skipIntro').onclick=finish;v.play().catch(()=>{});}
 $('musicBtn').onclick=()=>{sound=!sound;$('musicBtn').textContent=sound?'♪ 소리 끄기':'♪ 소리 켜기';if(sound)soundStart();else audio.pause()};
@@ -1103,7 +1103,7 @@ $('slotList').onclick=e=>{let b=e.target.closest('button');if(!b)return;let go=b
  if(go){switchSlot(go);$('slotOverlay').classList.add('hidden');soundStart();show('gameScreen');}
  else if(nw){switchSlot(nw);$('slotOverlay').classList.add('hidden');intro('creationScreen');}
  else if(del){let q=world.players[del];confirm('모험가 삭제',q.name+' (Lv.'+q.level+' '+CLASSES[q.cls].name+')을(를) 삭제할까요?\n아이템·골드·펫·칭호가 모두 사라지고 되돌릴 수 없어요.',()=>{world.removePlayer(del);if(del===guest){p=null;state={};}saveLocal();renderSlots();titleStatus();});}};$('introBtn').onclick=()=>intro('titleScreen');$('backTitle').onclick=()=>show('titleScreen');
-function titleStatus(){ $('slotBtn').classList.toggle('hidden',!offline);if(offline){let n=SLOT_IDS.filter(id=>world?.players[id]).length;$('startBtn').disabled=n>=3;$('startBtn').firstChild.textContent=n>=3?'캐릭터 3/3 · 가득 찼어요 ':n?'새 캐릭터 만들기 ('+n+'/3) ':'새로운 모험 시작 ';}else $('startBtn').disabled=!!p;$('continueBtn').disabled=!p;$('titleStatus').textContent=p?'저장된 모험가 · '+p.name+' Lv.'+p.level:offline?(isG()?'클라우드 저장 중 · 폰·PC 어디서든 이어할 수 있어요':'1인용 모험 · 진행 상황은 이 브라우저에 자동 저장돼요'):'서버 연결 완료 · 비회원으로 시작';$('versionLabel').textContent=offline?'모험판 v2.1':'서버형 플레이 v1.7';}
+function titleStatus(){ $('slotBtn').classList.toggle('hidden',!offline);if(offline){let n=SLOT_IDS.filter(id=>world?.players[id]).length;$('startBtn').disabled=n>=3;$('startBtn').firstChild.textContent=n>=3?'캐릭터 3/3 · 가득 찼어요 ':n?'새 캐릭터 만들기 ('+n+'/3) ':'새로운 모험 시작 ';}else $('startBtn').disabled=!!p;$('continueBtn').disabled=!p;$('titleStatus').textContent=p?'저장된 모험가 · '+p.name+' Lv.'+p.level:offline?(isG()?'클라우드 저장 중 · 폰·PC 어디서든 이어할 수 있어요':'1인용 모험 · 진행 상황은 이 브라우저에 자동 저장돼요'):'서버 연결 완료 · 비회원으로 시작';$('versionLabel').textContent=offline?'모험판 v2.2':'서버형 플레이 v1.7';}
 let saveT=0;function saveSoon(type){if(type!=='move'&&type!=='attack'){saveLocal();return}if(!saveT)saveT=setTimeout(()=>{saveT=0;saveLocal()},2000)}
 let noSave=false;function saveLocal(){if(noSave||!world)return;try{let s=JSON.stringify(world.data());if(s===localStorage.getItem(storageKey))return;localStorage.setItem(storageKey,s);localStorage.setItem(storageKey+'-t',String(Date.now()));cloudSoon();}catch{}}
 
@@ -1112,7 +1112,7 @@ const attOn=()=>Date.now()<=(OsanCore.OPEN_END||0);
 function attSt(){return state?.att||{days:[],claimed:0}}
 function attMode(){let A=attSt();if(A.claimed)return 'done';if(A.days.length>=7)return 'claim';if(A.days.includes(OsanCore.kstDay()))return 'today';return 'go'}
 let attShownDay=null;
-function attAuto(){if(!attOn()||!p)return;let m=attMode(),d=OsanCore.kstDay();if(m==='done'||m==='today'||attShownDay===d)return;attShownDay=d;openAtt()}
+function attAuto(){if(!attOn()||!p||screen!=='gameScreen')return;let m=attMode(),d=OsanCore.kstDay();if(m==='done'||m==='today'||attShownDay===d)return;attShownDay=d;openAtt()}
 function attBtnSync(){let b=$('attBtn');if(b)b.hidden=!attOn();}
 const ATT_X=[450,572,692,813,933,1053,1178];
 function openAtt(){
@@ -1130,11 +1130,11 @@ function openAtt(){
   else if(m==='claim'){let r=await api('attclaim',{});if(r&&r.claimed){render();ov.querySelector('.att-box').classList.add('got');toast('🎁 '+(ITEMS[r.claimed]?.name||'무기')+'을(를) 받았어요! (Lv30부터 착용)')}else render()}};
 }
 let giftShown=false;
-function giftCheck(){if(giftShown||!p)return;giftShown=true;if(p.openGift||Date.now()>(OsanCore.OPEN_END||0)){setTimeout(attAuto,900);return}setTimeout(openGiftShow,900)}
+function giftCheck(){if(giftShown||!p||screen!=='gameScreen')return;giftShown=true;if(p.openGift||Date.now()>(OsanCore.OPEN_END||0)){setTimeout(attAuto,900);return}setTimeout(openGiftShow,900)}
 function xpBadge(){let b=$('xpBadge');if(!b)return;let left=(p?.xpUntil||0)-Date.now();if(left>0){let m=Math.floor(left/60000),sec=Math.floor(left/1000)%60;b.textContent='⚡ 경험치 2배 '+m+':'+String(sec).padStart(2,'0');b.hidden=false}else b.hidden=true}
 setInterval(()=>{try{xpBadge()}catch{}},1000);
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#attBtn'))openAtt()});
-function openGiftShow(){
+function openGiftShow(){if(screen!=='gameScreen'){giftShown=false;return}
  let ov=document.createElement('div');ov.id='giftOv';
  const items=[['🧪','체력·마나 물약','초급 30개씩 + 중급 10개씩'],['💰','30,000 골드','장비 사는 데 보태 쓰세요'],['✂️','헤어 변경권','마음에 드는 머리로 변신'],['😊','얼굴 변경권','표정도 내 맘대로'],['⚡','경험치 2배 쿠폰','1시간 동안 경험치 2배!']];
  ov.innerHTML='<canvas id="giftFx"></canvas><div class="gift-box gift-banner"><img class="gift-img" src="'+asset('openevent.webp')+'" alt="오산 대모험 오픈 기념 이벤트"><div class="gift-detail">'+items.map((x,k)=>'<span class="gift-chip" style="animation-delay:'+(0.5+k*0.12)+'s">'+x[0]+' '+x[1]+'</span>').join('')+'</div><button class="gift-btn">🎁 선물 받기</button><div class="gift-until">이벤트 기간 · 2027년 1월 31일까지 · 캐릭터마다 1번</div></div>';
